@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="事象報告">
+<title>事象報告</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.9.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic',sans-serif;background:#f5f5f5;color:#1a1a1a;min-height:100vh}
+button,input,textarea{font-family:inherit}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.on{display:flex}
+.hdr{background:#fff;border-bottom:0.5px solid #e5e5e5;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+.hdr-info{flex:1}
+.hdr-eye{font-size:11px;color:#999;letter-spacing:.1em}
+.hdr-title{font-size:15px;font-weight:500}
+.bk{width:32px;height:32px;border-radius:8px;background:#f5f5f5;border:0.5px solid #e0e0e0;color:#666;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.body{flex:1;overflow-y:auto;padding:16px 16px 100px}
+.steps{display:flex;align-items:center;padding:10px 16px;background:#fff;border-bottom:0.5px solid #e5e5e5}
+.sdot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;border:0.5px solid #e0e0e0;background:#f5f5f5;color:#999;transition:all .2s}
+.sdot.done{background:#0F6E56;border-color:#0F6E56;color:#fff}
+.sdot.active{border-color:#534AB7;color:#534AB7;background:#fff}
+.sline{flex:1;height:0.5px;background:#e5e5e5}
+.sline.done{background:#0F6E56}
+.slbl{font-size:11px;color:#999;font-weight:500;letter-spacing:.1em;margin-bottom:8px}
+.sg{margin-bottom:20px}
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chip{padding:10px 12px;border-radius:12px;border:0.5px solid #e0e0e0;background:#fff;color:#1a1a1a;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:left;display:flex;align-items:flex-start;gap:8px;width:100%}
+.chip:hover{background:#f9f9f9}
+.chip.sel{color:#fff;border-color:transparent}
+.chip i{font-size:16px;flex-shrink:0;margin-top:1px}
+.chip-lbl{font-size:13px;font-weight:500;display:block}
+.chip-sub{font-size:10px;opacity:.75;display:block;margin-top:1px;font-weight:400}
+.sev-wrap{display:flex;flex-direction:column;gap:6px}
+.sev{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:0.5px solid #e0e0e0;background:#fff;cursor:pointer;transition:all .15s;width:100%}
+.sev:hover{background:#f9f9f9}
+.sev.sel{border-width:2px}
+.sev-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.sev-i{flex:1;text-align:left}
+.sev-name{font-size:13px;font-weight:500}
+.sev-desc{font-size:11px;color:#666;margin-top:1px}
+.sev-p{font-size:11px;color:#999;flex-shrink:0}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;color:#666;margin-bottom:6px;font-weight:500}
+.field input,.field textarea{width:100%;font-size:14px;padding:10px 12px;border-radius:8px;border:0.5px solid #e0e0e0;background:#fff;color:#1a1a1a;outline:none}
+.field input:focus,.field textarea:focus{outline:2px solid #534AB7;outline-offset:1px}
+.field textarea{resize:vertical;min-height:80px;line-height:1.6}
+.fhint{font-size:11px;color:#aaa;margin-top:4px}
+.rbox{background:#fff;border:0.5px solid #e5e5e5;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.rtitle{font-size:11px;font-weight:500;color:#999;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.rtext{font-size:13px;color:#1a1a1a;line-height:1.65}
+.rloading{display:flex;align-items:center;gap:8px;color:#666;font-size:13px;padding:16px 0}
+.mbadge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:6px;border:0.5px solid;display:inline-block}
+.meta-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ccard{background:#fff;border:0.5px solid #e5e5e5;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.crow{display:flex;gap:10px;padding:10px 14px;border-bottom:0.5px solid #f0f0f0;align-items:flex-start}
+.crow:last-child{border-bottom:none}
+.crow i{color:#aaa;font-size:16px;width:20px;text-align:center;flex-shrink:0;margin-top:1px}
+.clb{font-size:12px;color:#666;min-width:72px;flex-shrink:0}
+.cvl{font-size:13px;font-weight:500;flex:1;line-height:1.5}
+.bot{position:fixed;bottom:0;left:0;right:0;padding:10px 16px 24px;background:#fff;border-top:0.5px solid #e5e5e5;z-index:20}
+.hint{font-size:11px;color:#aaa;text-align:center;margin-bottom:6px}
+.mb{width:100%;padding:14px;border-radius:12px;border:none;color:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.mb:disabled{background:#e0e0e0!important;color:#999!important;cursor:not-allowed}
+.mb2{width:100%;padding:12px;border-radius:12px;border:0.5px solid #e0e0e0;background:#fff;color:#666;font-size:13px;font-weight:500;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+.done-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center}
+.dsg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:300px;margin-bottom:24px}
+.dst{background:#f5f5f5;border-radius:8px;padding:12px}
+.dsl{font-size:11px;color:#666;margin-bottom:4px}
+.dsv{font-size:14px;font-weight:500}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;font-size:13px;padding:10px 18px;border-radius:12px;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- HOME -->
+<div id="home" class="screen on">
+  <div style="padding:24px 16px 0;background:#f5f5f5">
+    <p style="font-size:11px;color:#999;letter-spacing:.12em;margin-bottom:5px">INCIDENT REPORT</p>
+    <h1 style="font-size:22px;font-weight:500;margin-bottom:4px">事象報告</h1>
+    <p style="font-size:13px;color:#666;margin-bottom:20px" id="home-dt"></p>
+  </div>
+  <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px">
+    <button onclick="startReport()" style="padding:18px;border-radius:12px;border:none;background:#534AB7;color:#fff;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:10px;justify-content:center">
+      <i class="ti ti-plus" aria-hidden="true" style="font-size:18px"></i>新しい事象を報告する
+    </button>
+    <div style="background:#fff;border:0.5px solid #e5e5e5;border-radius:12px;padding:14px 16px">
+      <p style="font-size:11px;font-weight:500;color:#666;letter-spacing:.1em;margin-bottom:10px">最近の報告</p>
+      <div id="recent-list"><p style="font-size:12px;color:#aaa;text-align:center;padding:8px 0">まだ報告がありません</p></div>
+    </div>
+    <div style="background:#fff;border:0.5px solid #e5e5e5;border-radius:12px;padding:14px 16px;margin-bottom:32px">
+      <p style="font-size:11px;font-weight:500;color:#666;letter-spacing:.1em;margin-bottom:10px">FLOW</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px"><div style="width:20px;height:20px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#534AB7;flex-shrink:0;margin-top:1px">1</div><div><p style="font-size:12px;font-weight:500">エリア・事象タイプを選ぶ</p><p style="font-size:11px;color:#888;margin-top:1px">発生場所とトラブルの種類を選択</p></div></div>
+        <div style="display:flex;gap:10px"><div style="width:20px;height:20px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#534AB7;flex-shrink:0;margin-top:1px">2</div><div><p style="font-size:12px;font-weight:500">基本情報・状況を入力</p><p style="font-size:11px;color:#888;margin-top:1px">いつ・何が・どう対処したか</p></div></div>
+        <div style="display:flex;gap:10px"><div style="width:20px;height:20px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#534AB7;flex-shrink:0;margin-top:1px">3</div><div><p style="font-size:12px;font-weight:500">AIがレポートを生成</p><p style="font-size:11px;color:#888;margin-top:1px">口語入力を正式レポートに変換</p></div></div>
+        <div style="display:flex;gap:10px"><div style="width:20px;height:20px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:#534AB7;flex-shrink:0;margin-top:1px">4</div><div><p style="font-size:12px;font-weight:500">確認してNotionに送信</p><p style="font-size:11px;color:#888;margin-top:1px">インシデントDBに直接記録</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP1 -->
+<div id="step1" class="screen">
+  <div class="hdr">
+    <button class="bk" onclick="show('home')"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div class="hdr-info"><div class="hdr-eye">STEP 1 / 4</div><div class="hdr-title">エリア・事象タイプ</div></div>
+  </div>
+  <div class="steps" id="si1"></div>
+  <div class="body">
+    <div class="sg"><div class="slbl">発生エリア</div><div class="cgrid" id="agrid"></div></div>
+    <div class="sg"><div class="slbl">事象タイプ</div><div class="cgrid" id="tgrid"></div></div>
+  </div>
+  <div class="bot">
+    <div class="hint" id="h1"></div>
+    <button class="mb" id="b1" onclick="go2()" disabled style="background:#534AB7">次へ <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<!-- STEP2 -->
+<div id="step2" class="screen">
+  <div class="hdr">
+    <button class="bk" onclick="show('step1')"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div class="hdr-info"><div class="hdr-eye">STEP 2 / 4</div><div class="hdr-title">基本情報・状況</div></div>
+  </div>
+  <div class="steps" id="si2"></div>
+  <div class="body">
+    <div class="field"><label>報告者名 <span style="color:#E24B4A">*</span></label><input type="text" id="f-rep" placeholder="例：田中" oninput="v2()"></div>
+    <div class="field"><label>発生日時 <span style="color:#E24B4A">*</span></label><input type="datetime-local" id="f-dt" oninput="v2()"></div>
+    <div class="field"><label>件名 <span style="color:#E24B4A">*</span></label><input type="text" id="f-ttl" placeholder="例：発酵タンクBT2の温度逸脱" oninput="v2()"><div class="fhint">20文字程度で簡潔に</div></div>
+    <div class="field"><label>何が起きたか <span style="color:#E24B4A">*</span></label><textarea id="f-what" placeholder="見たまま・聞いたままでOK。AIが整理します。&#10;例：夜10時の巡回で発酵タンクBT2の温度計が25℃を示していた。設定は18℃のはず。" oninput="v2()"></textarea><div class="fhint">口語でOK</div></div>
+    <div class="field"><label>初期原因（わかる範囲で）</label><textarea id="f-cause" placeholder="例：前日のCIP後にバルブを戻し忘れた可能性。&#10;わからなければ「不明」でOK" oninput="v2()"></textarea></div>
+    <div class="field"><label>初期対応・実施したこと</label><textarea id="f-act" placeholder="例：即座に冷却水を手動で投入。小沢に電話報告。" oninput="v2()"></textarea></div>
+    <div class="sg"><div class="slbl">重篤度スコア</div><div class="sev-wrap" id="sevgrid"></div></div>
+  </div>
+  <div class="bot">
+    <div class="hint" id="h2"></div>
+    <button class="mb" id="b2" onclick="go3()" disabled style="background:#534AB7">AIでレポート生成 <i class="ti ti-sparkles" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<!-- STEP3 -->
+<div id="step3" class="screen">
+  <div class="hdr">
+    <button class="bk" onclick="show('step2')"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div class="hdr-info"><div class="hdr-eye">STEP 3 / 4</div><div class="hdr-title">AIレポート確認</div></div>
+  </div>
+  <div class="steps" id="si3"></div>
+  <div class="body">
+    <p style="font-size:12px;color:#666;margin-bottom:14px;line-height:1.6">AIが整理したレポートです。確認・修正してから送信してください。</p>
+    <div id="rpreview"></div>
+    <div class="field" style="margin-top:4px"><label>追記・修正があれば入力</label><textarea id="f-add" placeholder="AIレポートへの追加・修正内容を入力してください。"></textarea></div>
+  </div>
+  <div class="bot">
+    <button class="mb" id="b3" onclick="go4()" style="background:#534AB7">確認画面へ <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+    <button class="mb2" onclick="regen()"><i class="ti ti-refresh" aria-hidden="true"></i> レポートを再生成</button>
+  </div>
+</div>
+
+<!-- STEP4 -->
+<div id="step4" class="screen">
+  <div class="hdr">
+    <button class="bk" onclick="show('step3')"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div class="hdr-info"><div class="hdr-eye">STEP 4 / 4</div><div class="hdr-title">確認・送信</div></div>
+  </div>
+  <div class="steps" id="si4"></div>
+  <div class="body">
+    <p style="font-size:12px;color:#666;margin-bottom:14px;line-height:1.6">内容を確認してNotionのインシデントDBに記録します。</p>
+    <div class="ccard" id="cf-meta"></div>
+    <div class="ccard" id="cf-rep"></div>
+    <p style="font-size:11px;color:#aaa;text-align:center;margin-top:6px">確認者（小沢健人）はNotionの承認ビューで対応します</p>
+  </div>
+  <div class="bot">
+    <button class="mb" id="sendbtn" onclick="doSend()" style="background:#0F6E56"><i class="ti ti-check" aria-hidden="true"></i> Notionに記録する</button>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="done" class="screen">
+  <div class="done-in">
+    <div style="font-size:48px;margin-bottom:14px" id="d-ic"></div>
+    <p style="font-size:11px;color:#999;letter-spacing:.1em;margin-bottom:6px">NOTION に記録しました</p>
+    <h2 style="font-size:18px;font-weight:500;margin-bottom:4px" id="d-tt"></h2>
+    <p style="font-size:13px;color:#666;margin-bottom:22px" id="d-sb"></p>
+    <div class="dsg" id="d-sg"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px">
+      <button onclick="startReport()" style="padding:13px;border-radius:12px;background:#534AB7;border:none;color:#fff;font-size:13px;font-weight:500;cursor:pointer">新しい事象を報告する</button>
+      <button onclick="show('home')" style="padding:13px;border-radius:12px;background:#f5f5f5;border:0.5px solid #e5e5e5;color:#666;font-size:13px;cursor:pointer">ホームに戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwMhHHTSPpbH1qMGbfEqwAG1q7PKlvFvutwXXfYVFnas4wGrJJrX3JNxLFIcj-kck4/exec";
+
+const AREAS = [
+  {id:"brewery",label:"ブルワリー",       sub:"製造工程全般",    icon:"ti-building-factory",c:"#633806",bg:"#FAEEDA",bc:"#EF9F27"},
+  {id:"kitchen",label:"キッチン",         sub:"調理・食材管理",  icon:"ti-chef-hat",        c:"#085041",bg:"#E1F5EE",bc:"#1D9E75"},
+  {id:"hall",   label:"ホール&カウンター", sub:"提供・レジ",      icon:"ti-glass-full",      c:"#3C3489",bg:"#EEEDFE",bc:"#7F77DD"},
+  {id:"common", label:"共通・その他",      sub:"施設全般",        icon:"ti-building",        c:"#444441",bg:"#F1EFE8",bc:"#B4B2A9"},
+];
+const TYPES = [
+  {id:"accident",  label:"アクシデント",      sub:"実際に被害が発生",     icon:"ti-alert-octagon",   c:"#791F1F",bg:"#FCEBEB",bc:"#E24B4A"},
+  {id:"incident",  label:"インシデント",      sub:"重大事故の一歩手前",   icon:"ti-alert-triangle",  c:"#854F0B",bg:"#FAEEDA",bc:"#EF9F27"},
+  {id:"near_miss", label:"ヒヤリハット",     sub:"被害なし・潜在リスク", icon:"ti-eye-exclamation", c:"#185FA5",bg:"#E6F1FB",bc:"#378ADD"},
+  {id:"claim",     label:"クレーム",         sub:"お客様・外部からの申告",icon:"ti-message-report",  c:"#3C3489",bg:"#EEEDFE",bc:"#7F77DD"},
+  {id:"equipment", label:"設備・機器トラブル",sub:"故障・異常",           icon:"ti-tool",            c:"#3B6D11",bg:"#EAF3DE",bc:"#639922"},
+  {id:"quality",   label:"品質・衛生",       sub:"品質基準の逸脱",       icon:"ti-flask",           c:"#A32D2D",bg:"#FCEBEB",bc:"#E24B4A"},
+];
+const SEVS = [
+  {s:5,l:"最重大",d:"人命・製品回収レベル",    p:"3日以内",  c:"#A32D2D",bg:"#FCEBEB",bc:"#E24B4A"},
+  {s:4,l:"重大",  d:"健康被害の可能性あり",    p:"7日以内",  c:"#854F0B",bg:"#FAEEDA",bc:"#EF9F27"},
+  {s:3,l:"中程度",d:"出荷・複数工程に影響",    p:"14日以内", c:"#185FA5",bg:"#E6F1FB",bc:"#378ADD"},
+  {s:2,l:"軽微",  d:"軽微な不適合・内部のみ",  p:"30日以内", c:"#3B6D11",bg:"#EAF3DE",bc:"#639922"},
+  {s:1,l:"予兆",  d:"被害なし・潜在リスク",    p:"60日以内", c:"#444441",bg:"#F1EFE8",bc:"#B4B2A9"},
+];
+
+let st={},recent=[];
+
+function pad(n){return String(n).padStart(2,"0")}
+function getToday(){
+  const d=new Date();
+  const iso=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const dt=`${iso}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const jp=d.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric",weekday:"short"});
+  return{iso,dt,jp};
+}
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>{s.classList.remove("on");s.style.display="";});
+  const t=document.getElementById(id);t.classList.add("on");t.style.display="flex";
+}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+function steps(cid,cur){
+  const labels=["エリア","情報","確認","送信"];
+  document.getElementById(cid).innerHTML=labels.map((l,i)=>{
+    const s=i+1,dc=s<cur?"done":s===cur?"active":"";
+    const lc=s<cur?"done":"";
+    return`<div class="sdot ${dc}">${s<cur?'<i class="ti ti-check" style="font-size:11px"></i>':s}</div>${i<3?`<div class="sline ${lc}"></div>`:""}`
+  }).join("");
+}
+
+function startReport(){
+  const t=getToday();
+  st={area:null,type:null,sev:null,rep:"",dt:t.dt,ttl:"",what:"",cause:"",act:"",report:null,add:""};
+  buildS1();show("step1");
+}
+
+function buildS1(){
+  steps("si1",1);
+  document.getElementById("agrid").innerHTML=AREAS.map(a=>
+    `<button class="chip${st.area===a.id?" sel":""}" style="${st.area===a.id?`background:${a.c};border-color:${a.c}`:""}" onclick="selA('${a.id}')">
+      <i class="ti ${a.icon}" aria-hidden="true"></i>
+      <span><span class="chip-lbl">${a.label}</span><span class="chip-sub">${a.sub}</span></span>
+    </button>`).join("");
+  document.getElementById("tgrid").innerHTML=TYPES.map(t=>
+    `<button class="chip${st.type===t.id?" sel":""}" style="${st.type===t.id?`background:${t.c};border-color:${t.c}`:""}" onclick="selT('${t.id}')">
+      <i class="ti ${t.icon}" aria-hidden="true"></i>
+      <span><span class="chip-lbl">${t.label}</span><span class="chip-sub">${t.sub}</span></span>
+    </button>`).join("");
+  const ok=st.area&&st.type;
+  document.getElementById("b1").disabled=!ok;
+  document.getElementById("h1").textContent=!st.area?"エリアを選択してください":!st.type?"事象タイプを選択してください":"";
+}
+function selA(id){st.area=id;buildS1();}
+function selT(id){st.type=id;buildS1();}
+
+function go2(){buildS2();show("step2");}
+function buildS2(){
+  steps("si2",2);
+  document.getElementById("f-rep").value=st.rep||"";
+  document.getElementById("f-dt").value=st.dt||getToday().dt;
+  document.getElementById("f-ttl").value=st.ttl||"";
+  document.getElementById("f-what").value=st.what||"";
+  document.getElementById("f-cause").value=st.cause||"";
+  document.getElementById("f-act").value=st.act||"";
+  document.getElementById("sevgrid").innerHTML=SEVS.map(sv=>
+    `<button class="sev${st.sev===sv.s?" sel":""}" style="${st.sev===sv.s?`border-color:${sv.bc};background:${sv.bg}`:""}" onclick="selSev(${sv.s})">
+      <div class="sev-n" style="background:${sv.bg};color:${sv.c}">${sv.s}</div>
+      <div class="sev-i">
+        <div class="sev-name" style="${st.sev===sv.s?`color:${sv.c}`:""}">スコア${sv.s}：${sv.l}</div>
+        <div class="sev-desc">${sv.d}</div>
+      </div>
+      <div class="sev-p">${sv.p}</div>
+    </button>`).join("");
+  v2();
+}
+function selSev(s){st.sev=s;buildS2();}
+function v2(){
+  st.rep=document.getElementById("f-rep").value.trim();
+  st.ttl=document.getElementById("f-ttl").value.trim();
+  st.what=document.getElementById("f-what").value.trim();
+  st.dt=document.getElementById("f-dt").value;
+  st.cause=document.getElementById("f-cause").value.trim();
+  st.act=document.getElementById("f-act").value.trim();
+  const ok=st.rep&&st.ttl&&st.what;
+  document.getElementById("b2").disabled=!ok;
+  document.getElementById("h2").textContent=!st.rep?"報告者名を入力してください":!st.ttl?"件名を入力してください":!st.what?"発生状況を入力してください":"";
+}
+
+async function go3(){steps("si3",3);show("step3");await genReport();}
+
+async function genReport(){
+  const p=document.getElementById("rpreview");
+  p.innerHTML=`<div class="rloading"><i class="ti ti-loader-2" aria-hidden="true" style="font-size:18px;color:#534AB7"></i>AIがレポートを生成中...</div>`;
+  document.getElementById("b3").disabled=true;
+  const aL=AREAS.find(a=>a.id===st.area)?.label||st.area;
+  const tL=TYPES.find(t=>t.id===st.type)?.label||st.type;
+  const sL=st.sev?`スコア${st.sev}：${SEVS.find(s=>s.s===st.sev)?.l}`:"未選択";
+  const prompt=`あなたはビアホール・ビール工場のHACCP・インシデント管理担当です。
+スタッフが入力した口語メモを正式なインシデントレポート形式に整理してください。
+JSONのみ返答してください（マークダウン・コードブロック不要）。
+
+入力:
+- エリア: ${aL}
+- 事象タイプ: ${tL}
+- 件名: ${st.ttl}
+- 発生日時: ${st.dt}
+- 発生状況: ${st.what}
+- 初期原因: ${st.cause||"未記入"}
+- 初期対応: ${st.act||"未記入"}
+- 重篤度: ${sL}
+
+返却JSON:
+{
+  "summary": "概要（2〜3文、正式な文体）",
+  "situation": "発生状況の詳細（整理した正式文）",
+  "cause_direct": "直接原因（不明なら「現時点では不明、調査中」）",
+  "cause_root": "推定根本原因（推定と明記）",
+  "action_taken": "初期対応（未記入なら「記載なし」）",
+  "next_steps": "推奨される次のアクション（2〜3項目、改行区切り）"
+}`;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,messages:[{role:"user",content:prompt}]}),
+    });
+    const data=await res.json();
+    const text=data.content?.find(b=>b.type==="text")?.text||"{}";
+    st.report=JSON.parse(text.replace(/```json|```/g,"").trim());
+  }catch(e){
+    st.report={summary:`${aL}エリアにて${tL}が発生しました。`,situation:st.what,cause_direct:st.cause||"現時点では不明、調査中",cause_root:"（AI生成失敗。手動で入力してください）",action_taken:st.act||"記載なし",next_steps:"管理者に報告\n原因調査の実施\n再発防止策の検討"};
+  }
+  renderReport();
+  document.getElementById("b3").disabled=false;
+}
+
+function sec(icon,title,text){
+  if(!text)return"";
+  return`<div class="rbox"><div class="rtitle"><i class="ti ${icon}" aria-hidden="true" style="font-size:14px;color:#534AB7"></i>${title}</div><div class="rtext">${text.replace(/\n/g,"<br>")}</div></div>`;
+}
+
+function renderReport(){
+  const r=st.report;if(!r)return;
+  const aD=AREAS.find(a=>a.id===st.area),tD=TYPES.find(t=>t.id===st.type),sD=st.sev?SEVS.find(s=>s.s===st.sev):null;
+  document.getElementById("rpreview").innerHTML=
+    `<div class="meta-row">
+      ${aD?`<span class="mbadge" style="color:${aD.c};background:${aD.bg};border-color:${aD.bc}">${aD.label}</span>`:""}
+      ${tD?`<span class="mbadge" style="color:${tD.c};background:${tD.bg};border-color:${tD.bc}">${tD.label}</span>`:""}
+      ${sD?`<span class="mbadge" style="color:${sD.c};background:${sD.bg};border-color:${sD.bc}">スコア${sD.s} ${sD.l}</span>`:""}
+    </div>`+
+    sec("ti-file-description","概要",r.summary)+
+    sec("ti-alert-circle","発生状況",r.situation)+
+    sec("ti-search","直接原因",r.cause_direct)+
+    sec("ti-bulb","推定根本原因",r.cause_root)+
+    sec("ti-tools","初期対応",r.action_taken)+
+    sec("ti-list-check","推奨される次のアクション",r.next_steps?.split("\n").map(s=>`・${s}`).join("\n"));
+}
+
+async function regen(){
+  st.add=document.getElementById("f-add").value.trim();
+  if(st.add){
+    const pr=`以下のレポートに追記・修正を加えてください。
+既存: ${JSON.stringify(st.report)}
+追記・修正: ${st.add}
+同じJSON形式のみで返答してください。`;
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,messages:[{role:"user",content:pr}]})});
+      const data=await res.json();
+      st.report=JSON.parse((data.content?.find(b=>b.type==="text")?.text||"{}").replace(/```json|```/g,"").trim());
+    }catch(_){}
+    renderReport();toast("レポートを更新しました");
+  }else{await genReport();}
+}
+
+function go4(){
+  st.add=document.getElementById("f-add").value.trim();
+  buildS4();show("step4");
+}
+
+function buildS4(){
+  steps("si4",4);
+  const aD=AREAS.find(a=>a.id===st.area),tD=TYPES.find(t=>t.id===st.type),sD=st.sev?SEVS.find(s=>s.s===st.sev):null,r=st.report;
+  document.getElementById("cf-meta").innerHTML=[
+    {ic:"ti-user",          lb:"報告者",    vl:st.rep},
+    {ic:"ti-clock",         lb:"発生日時",  vl:st.dt.replace("T"," ")},
+    {ic:"ti-map-pin",       lb:"エリア",    vl:aD?.label||""},
+    {ic:"ti-alert-triangle",lb:"事象タイプ",vl:tD?.label||""},
+    {ic:"ti-file-text",     lb:"件名",      vl:st.ttl},
+    {ic:"ti-gauge",         lb:"重篤度",    vl:sD?`スコア${sD.s}：${sD.l}（是正期限 ${sD.p}）`:"未選択"},
+  ].map(row=>`<div class="crow"><i class="ti ${row.ic}" aria-hidden="true"></i><span class="clb">${row.lb}</span><span class="cvl">${row.vl}</span></div>`).join("");
+  document.getElementById("cf-rep").innerHTML=r?[
+    {ic:"ti-file-description",lb:"概要",          vl:r.summary},
+    {ic:"ti-search",          lb:"直接原因",      vl:r.cause_direct},
+    {ic:"ti-tools",           lb:"初期対応",      vl:r.action_taken},
+    {ic:"ti-list-check",      lb:"次のアクション",vl:(r.next_steps||"").replace(/\n/g,"<br>")},
+  ].map(row=>`<div class="crow"><i class="ti ${row.ic}" aria-hidden="true"></i><span class="clb">${row.lb}</span><span class="cvl">${row.vl}</span></div>`).join(""):"";
+}
+
+async function doSend(){
+  const btn=document.getElementById("sendbtn");
+  btn.disabled=true;
+  btn.innerHTML='<i class="ti ti-loader-2" aria-hidden="true"></i> 送信中...';
+  const aD=AREAS.find(a=>a.id===st.area),tD=TYPES.find(t=>t.id===st.type),sD=st.sev?SEVS.find(s=>s.s===st.sev):null,r=st.report||{};
+  const payload={
+    date:st.dt.split("T")[0],
+    staff:st.rep,
+    title:st.ttl,
+    area:aD?.label||st.area,
+    type:tD?.label||st.type,
+    severity:st.sev||1,
+    status:"報告直後（情報収集中）",
+    summary:r.summary||"",
+    situation:r.situation||st.what,
+    cause_direct:r.cause_direct||st.cause,
+    cause_root:r.cause_root||"",
+    action_taken:r.action_taken||st.act,
+    next_steps:r.next_steps||"",
+    memo:st.add||"",
+  };
+  let ok=false;
+  try{
+    const res=await fetch(GAS_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+    const data=await res.json();
+    ok=data.ok===true;
+    if(!ok)console.error("GASエラー:",data.error);
+  }catch(e){console.error("通信エラー:",e);}
+  recent.unshift({ttl:st.ttl,aD,tD,sev:st.sev,time:new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}),ok});
+  btn.disabled=false;
+  btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i> Notionに記録する';
+  document.getElementById("d-ic").textContent=ok?"✅":"⚠️";
+  document.getElementById("d-tt").textContent=st.ttl;
+  document.getElementById("d-sb").textContent=`${st.dt.replace("T"," ")} · ${st.rep}`;
+  document.getElementById("d-sg").innerHTML=[
+    {l:"エリア",     v:aD?.label||""},
+    {l:"事象タイプ", v:tD?.label||""},
+    {l:"重篤度",     v:sD?`スコア${sD.s}`:"未選択"},
+    {l:"Notion",    v:ok?"✓ 記録済み":"要確認",danger:!ok},
+  ].map(s=>`<div class="dst"><div class="dsl">${s.l}</div><div class="dsv" style="color:${s.danger?"#E24B4A":"#0F6E56"}">${s.v}</div></div>`).join("");
+  renderRecent();
+  show("done");
+}
+
+function renderRecent(){
+  const el=document.getElementById("recent-list");
+  if(!recent.length){el.innerHTML='<p style="font-size:12px;color:#aaa;text-align:center;padding:8px 0">まだ報告がありません</p>';return;}
+  el.innerHTML=recent.slice(0,3).map(r=>`
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid #f0f0f0">
+      <div style="flex:1;min-width:0">
+        <p style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.ttl}</p>
+        <div style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap">
+          ${r.aD?`<span style="font-size:10px;padding:1px 6px;border-radius:4px;border:0.5px solid ${r.aD.bc};color:${r.aD.c};background:${r.aD.bg}">${r.aD.label}</span>`:""}
+          ${r.tD?`<span style="font-size:10px;padding:1px 6px;border-radius:4px;border:0.5px solid ${r.tD.bc};color:${r.tD.c};background:${r.tD.bg}">${r.tD.label}</span>`:""}
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <p style="font-size:11px;color:#aaa">${r.time}</p>
+        <p style="font-size:11px;color:${r.ok?"#0F6E56":"#E24B4A"};margin-top:2px">${r.ok?"✓ 記録済み":"要確認"}</p>
+      </div>
+    </div>`).join("");
+}
+
+(function(){
+  const t=getToday();
+  document.getElementById("home-dt").textContent=t.jp;
+})();
+</script>
+</body>
+</html>
